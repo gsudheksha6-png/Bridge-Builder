@@ -101,7 +101,31 @@ function draw(){
  ctx.fillStyle='#f3b64d';ctx.beginPath();ctx.arc(75,baseY-62,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#29465b';ctx.fillRect(63,baseY-48,24,34);ctx.fillRect(57,baseY-20,12,23);ctx.fillRect(81,baseY-20,12,23);
  ctx.fillStyle='#23465b';ctx.font='13px Arial';ctx.fillText('River crossing',310,390);
 }
-function selectMaterial(m){selected=m;$('selectedText').textContent='Selected: '+names[m];document.querySelectorAll('[data-mat]').forEach(b=>b.textContent=b.dataset.mat===m?'Selected':'Select');}
+
+const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+function playSound(frequency, duration = 0.12) {
+  if (audioContext.state === 'suspended') {
+    audioContext.resume();
+  }
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+
+  oscillator.frequency.value = frequency;
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+
+  gain.gain.setValueAtTime(0.08, audioContext.currentTime);
+  gain.gain.exponentialRampToValueAtTime(
+    0.001,
+    audioContext.currentTime + duration
+  );
+
+  oscillator.start();
+  oscillator.stop(audioContext.currentTime + duration);
+}
+
+function selectMaterial(m){selected=m;playSound(500);$('selectedText').textContent='Selected: '+names[m];document.querySelectorAll('[data-mat]').forEach(b=>b.textContent=b.dataset.mat===m?'Selected':'Select');}
 document.querySelectorAll('[data-mat]').forEach(b=>b.addEventListener('click',()=>selectMaterial(b.dataset.mat)));
 function placeBridgeSegment(clientX,clientY){
  if(!running||won||lost)return;
@@ -116,7 +140,7 @@ function placeBridgeSegment(clientX,clientY){
  if(placed[i]){$('message').textContent='That section is already built. Choose an empty gap.';return;}
  let cost=values[selected];
  if(stock<cost){$('message').textContent='Not enough material points for '+names[selected]+'. Choose a lighter material.';return;}
- placed[i]=selected;stock-=cost;score+=cost*10;
+ placed[i]=selected;stock-=cost;score+=cost*10;playSound(700);
  $('stock').textContent=stock;$('score').textContent=score;
  $('message').textContent=names[selected]+' placed in section '+(i+1)+'. Keep going!';
  draw();
@@ -130,6 +154,7 @@ function endGame(success,msg){
   running=false;
   clearInterval(tick);
   won=success;
+  if(success) playSound(900, 0.3);
   lost=!success;
   $('message').textContent=msg;
   if(success){
