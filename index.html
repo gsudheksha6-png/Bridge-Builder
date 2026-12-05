@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -46,7 +47,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .modal p{color:#c2d0e0;line-height:1.6}
 .modal button{margin-top:8px;min-width:130px}
 #musicBtn{position:fixed;top:15px;right:15px;z-index:10;background:#344a66;color:white}
-footer{text-align:center;color:#8192a8;font-size:12px;margin:18px 0 4px}
+#pauseBtn{background:#ffc857;color:#192334}
 @media(max-width:800px){
 .layout{grid-template-columns:1fr;gap:12px}
 .side{order:2}
@@ -118,6 +119,7 @@ h1{font-size:26px}
 </div>
 
 <div class="actions">
+<button class="secondary" id="pauseBtn" disabled>⏸ Pause</button>
 <button class="secondary" id="nextBtn" disabled>Next Level →</button>
 </div>
 
@@ -147,7 +149,7 @@ const levels=[
 ];
 
 let level=0,time=60,stock=10,score=0,selected='wood';
-let placed=[],running=false,won=false,lost=false,tick=null,hazardTick=0;
+let placed=[],running=false,won=false,lost=false,paused=false,tick=null,hazardTick=0;
 
 const values={wood:2,steel:3,rope:1};
 const names={wood:'Wood',steel:'Steel',rope:'Rope'};
@@ -192,7 +194,7 @@ oscillator.stop(now+0.5);
 }
 
 function startBackgroundMusic(){
-if(!musicOn||!running)return;
+if(!musicOn||!running||paused)return;
 if(audioContext.state==='suspended')audioContext.resume();
 if(musicTimer!==null)return;
 
@@ -201,7 +203,7 @@ playBackgroundNote(musicNotes[musicNoteIndex]);
 musicNoteIndex=(musicNoteIndex+1)%musicNotes.length;
 
 musicTimer=setInterval(()=>{
-if(!running||!musicOn){
+if(!running||!musicOn||paused){
 stopBackgroundMusic();
 return;
 }
@@ -222,10 +224,51 @@ $('musicBtn').addEventListener('click',()=>{
 musicOn=!musicOn;
 if(musicOn){
 $('musicBtn').textContent='Music: ON 🔊';
-if(running)startBackgroundMusic();
+if(running&&!paused)startBackgroundMusic();
 }else{
 $('musicBtn').textContent='Music: OFF 🔇';
 stopBackgroundMusic();
+}
+});
+
+// Pause / Resume
+function pauseGame(){
+if(!running||paused)return;
+
+paused=true;
+stopBackgroundMusic();
+clearInterval(tick);
+tick=null;
+
+$('pauseBtn').textContent='▶ Resume';
+$('message').textContent='Game paused! Click Resume to continue playing.';
+draw();
+}
+
+function resumeGame(){
+if(!running||!paused)return;
+
+paused=false;
+$('pauseBtn').textContent='⏸ Pause';
+
+if(musicOn)startBackgroundMusic();
+
+tick=setInterval(()=>{
+if(!running||paused)return;
+time--;
+$('timer').textContent=time+'s';
+if(time<=0)endGame(false,'Time is up! The bridge was not completed. Try a new plan.');
+},1000);
+
+$('message').textContent='Game resumed! Continue building your bridge.';
+draw();
+}
+
+$('pauseBtn').addEventListener('click',()=>{
+if(paused){
+resumeGame();
+}else{
+pauseGame();
 }
 });
 
@@ -235,6 +278,7 @@ time=levels[level].time;
 stock=levels[level].stock;
 placed=[];
 running=true;
+paused=false;
 
 if(musicOn)startBackgroundMusic();
 
@@ -250,13 +294,15 @@ $('lvl1').classList.toggle('active',level===0);
 $('lvl2').classList.toggle('active',level===1);
 $('lvl2').textContent=level===1?'Level 2':'Level 2 🔒';
 $('nextBtn').disabled=true;
+$('pauseBtn').disabled=false;
+$('pauseBtn').textContent='⏸ Pause';
 $('message').textContent='Choose a material, then click a bridge gap to place a segment.';
 
 draw();
 clearInterval(tick);
 
 tick=setInterval(()=>{
-if(!running)return;
+if(!running||paused)return;
 time--;
 $('timer').textContent=time+'s';
 if(time<=0)endGame(false,'Time is up! The bridge was not completed. Try a new plan.');
@@ -353,9 +399,22 @@ ctx.fillRect(81,baseY-20,12,23);
 ctx.fillStyle='#23465b';
 ctx.font='13px Arial';
 ctx.fillText('River crossing',310,390);
+
+if(paused){
+ctx.fillStyle='#07101dcc';
+ctx.fillRect(0,0,760,430);
+ctx.fillStyle='#ffffff';
+ctx.font='bold 38px Arial';
+ctx.textAlign='center';
+ctx.fillText('PAUSED',380,215);
+ctx.font='16px Arial';
+ctx.fillText('Click Resume to continue',380,245);
+ctx.textAlign='left';
+}
 }
 
 function selectMaterial(m){
+if(paused||!running)return;
 selected=m;
 playSound(500);
 $('selectedText').textContent='Selected: '+names[m];
@@ -369,7 +428,7 @@ b.addEventListener('click',()=>selectMaterial(b.dataset.mat));
 });
 
 function placeBridgeSegment(clientX,clientY){
-if(!running||won||lost)return;
+if(!running||paused||won||lost)return;
 
 const r=canvas.getBoundingClientRect();
 const x=(clientX-r.left)*canvas.width/r.width;
@@ -413,7 +472,7 @@ placeBridgeSegment(e.clientX,e.clientY);
 },{passive:false});
 
 $('testBtn').addEventListener('click',()=>{
-if(!running)return;
+if(!running||paused)return;
 
 let count=placed.filter(Boolean).length;
 
@@ -440,8 +499,12 @@ endGame(true,'Excellent work! Your bridge passed the safety test.');
 
 function endGame(success,msg){
 running=false;
+paused=false;
 stopBackgroundMusic();
 clearInterval(tick);
+tick=null;
+$('pauseBtn').disabled=true;
+$('pauseBtn').textContent='⏸ Pause';
 won=success;
 
 if(success)playSound(900,0.3);
@@ -490,7 +553,10 @@ reset(1);
 });
 
 $('lvl1').addEventListener('click',()=>{
-if(level!==0){
+if(!running&&level!==0){
+$('overlay').style.display='none';
+reset(0);
+}else if(running&&!paused&&level!==0){
 $('overlay').style.display='none';
 reset(0);
 }
@@ -506,7 +572,7 @@ $('message').textContent='Complete Level 1 to unlock Level 2.';
 });
 
 setInterval(()=>{
-if(level===1&&running){
+if(level===1&&running&&!paused){
 hazardTick++;
 draw();
 }
