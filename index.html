@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -48,6 +47,14 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .modal button{margin-top:8px;min-width:130px}
 #musicBtn{position:fixed;top:15px;right:15px;z-index:10;background:#344a66;color:white}
 #pauseBtn{background:#ffc857;color:#192334}
+#helpBtn{background:#58d7e8;color:#102033}
+.instructions-modal{max-width:560px;max-height:85vh;overflow-y:auto;text-align:left}
+.instructions-modal h2{text-align:center}
+.instructions-modal h3{color:var(--cyan);margin:18px 0 7px}
+.instructions-modal p,.instructions-modal li{color:#c2d0e0;line-height:1.6;font-size:14px}
+.instructions-modal ul{padding-left:22px;margin:6px 0}
+.instructions-modal .close-row{text-align:center;margin-top:18px}
+.instructions-modal .close-row button{background:var(--gold)}
 @media(max-width:800px){
 .layout{grid-template-columns:1fr;gap:12px}
 .side{order:2}
@@ -61,6 +68,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .actions button{flex:1}
 .legend{font-size:11px;gap:8px}
 h1{font-size:26px}
+.instructions-modal{padding:19px;max-height:88vh}
 }
 </style>
 </head>
@@ -123,6 +131,10 @@ h1{font-size:26px}
 <button class="secondary" id="nextBtn" disabled>Next Level →</button>
 </div>
 
+<div class="actions">
+<button id="helpBtn">📖 Instructions</button>
+</div>
+
 <p class="hint">Tip: You have a limited material budget. Use stronger materials where the bridge needs support. Level 2 adds moving hazard zones, so plan carefully.</p>
 </aside>
 </div>
@@ -138,6 +150,47 @@ h1{font-size:26px}
 </div>
 </div>
 
+<!-- Instructions Popup -->
+<div class="overlay" id="instructionsOverlay" style="display:none;z-index:20">
+<div class="modal instructions-modal">
+<h2>📖 Game Instructions</h2>
+
+<h3>🎮 How to Play</h3>
+<ul>
+<li>Start the game by clicking Start Game.</li>
+<li>Select a material from the Material Store.</li>
+<li>Click an empty bridge gap on the game screen to place a segment.</li>
+<li>Fill every gap before the timer reaches zero.</li>
+<li>Click Test Bridge to check your completed bridge.</li>
+</ul>
+
+<h3>🧰 Materials Guide</h3>
+<ul>
+<li>🪵 <b>Wood:</b> Costs 2 points. Balanced material.</li>
+<li>🔩 <b>Steel:</b> Costs 3 points. Strong material.</li>
+<li>🪢 <b>Rope:</b> Costs 1 point. Light material.</li>
+</ul>
+
+<h3>🌉 Level Guide</h3>
+<ul>
+<li><b>Level 1:</b> Complete 5 bridge sections. Avoid using more than 2 rope sections.</li>
+<li><b>Level 2:</b> Complete 6 bridge sections and use at least 2 steel sections. Watch the moving hazard zones!</li>
+</ul>
+
+<h3>⏱ Game Controls</h3>
+<ul>
+<li><b>Pause:</b> Temporarily stop the game and timer.</li>
+<li><b>Resume:</b> Continue the game.</li>
+<li><b>Restart:</b> Start the current level again.</li>
+<li><b>Music:</b> Turn background music ON or OFF.</li>
+</ul>
+
+<div class="close-row">
+<button id="closeHelpBtn">Close Instructions</button>
+</div>
+</div>
+</div>
+
 <script>
 const canvas=document.getElementById('game');
 const ctx=canvas.getContext('2d');
@@ -150,6 +203,7 @@ const levels=[
 
 let level=0,time=60,stock=10,score=0,selected='wood';
 let placed=[],running=false,won=false,lost=false,paused=false,tick=null,hazardTick=0;
+let helpWasPaused=false;
 
 const values={wood:2,steel:3,rope:1};
 const names={wood:'Wood',steel:'Steel',rope:'Rope'};
@@ -272,6 +326,42 @@ pauseGame();
 }
 });
 
+// Instructions panel
+function openInstructions(){
+if($('instructionsOverlay').style.display==='grid')return;
+
+helpWasPaused=paused;
+
+if(running&&!paused){
+pauseGame();
+}
+
+$('instructionsOverlay').style.display='grid';
+}
+
+function closeInstructions(){
+$('instructionsOverlay').style.display='none';
+
+if(running&&!helpWasPaused&&paused){
+resumeGame();
+}
+}
+
+$('helpBtn').addEventListener('click',openInstructions);
+$('closeHelpBtn').addEventListener('click',closeInstructions);
+
+$('instructionsOverlay').addEventListener('click',e=>{
+if(e.target===$('instructionsOverlay')){
+closeInstructions();
+}
+});
+
+document.addEventListener('keydown',e=>{
+if(e.key==='Escape'&&$('instructionsOverlay').style.display==='grid'){
+closeInstructions();
+}
+});
+
 function reset(l=level){
 level=l;
 time=levels[level].time;
@@ -279,6 +369,7 @@ stock=levels[level].stock;
 placed=[];
 running=true;
 paused=false;
+helpWasPaused=false;
 
 if(musicOn)startBackgroundMusic();
 
