@@ -150,7 +150,6 @@ h1{font-size:26px}
 </div>
 </div>
 
-<!-- Instructions Popup -->
 <div class="overlay" id="instructionsOverlay" style="display:none;z-index:20">
 <div class="modal instructions-modal">
 <h2>📖 Game Instructions</h2>
@@ -205,6 +204,12 @@ let level=0,time=60,stock=10,score=0,selected='wood';
 let placed=[],running=false,won=false,lost=false,paused=false,tick=null,hazardTick=0;
 let helpWasPaused=false;
 
+/* Commit 17 animation variables */
+let segmentAnimations=[];
+let vehicleX=75;
+let victoryParticles=[];
+let victoryAnimating=false;
+
 const values={wood:2,steel:3,rope:1};
 const names={wood:'Wood',steel:'Steel',rope:'Rope'};
 const startX=145,endX=615,baseY=260,gapW=470;
@@ -224,7 +229,7 @@ oscillator.start();
 oscillator.stop(audioContext.currentTime+duration);
 }
 
-// Background music
+/* Background music */
 let musicTimer=null;
 let musicNoteIndex=0;
 let musicOn=true;
@@ -273,7 +278,6 @@ musicTimer=null;
 }
 }
 
-// Music ON/OFF button
 $('musicBtn').addEventListener('click',()=>{
 musicOn=!musicOn;
 if(musicOn){
@@ -285,7 +289,7 @@ stopBackgroundMusic();
 }
 });
 
-// Pause / Resume
+/* Pause / Resume */
 function pauseGame(){
 if(!running||paused)return;
 
@@ -319,41 +323,28 @@ draw();
 }
 
 $('pauseBtn').addEventListener('click',()=>{
-if(paused){
-resumeGame();
-}else{
-pauseGame();
-}
+if(paused)resumeGame();
+else pauseGame();
 });
 
-// Instructions panel
+/* Instructions panel */
 function openInstructions(){
 if($('instructionsOverlay').style.display==='grid')return;
-
 helpWasPaused=paused;
-
-if(running&&!paused){
-pauseGame();
-}
-
+if(running&&!paused)pauseGame();
 $('instructionsOverlay').style.display='grid';
 }
 
 function closeInstructions(){
 $('instructionsOverlay').style.display='none';
-
-if(running&&!helpWasPaused&&paused){
-resumeGame();
-}
+if(running&&!helpWasPaused&&paused)resumeGame();
 }
 
 $('helpBtn').addEventListener('click',openInstructions);
 $('closeHelpBtn').addEventListener('click',closeInstructions);
 
 $('instructionsOverlay').addEventListener('click',e=>{
-if(e.target===$('instructionsOverlay')){
-closeInstructions();
-}
+if(e.target===$('instructionsOverlay'))closeInstructions();
 });
 
 document.addEventListener('keydown',e=>{
@@ -362,11 +353,16 @@ closeInstructions();
 }
 });
 
+/* Reset game */
 function reset(l=level){
 level=l;
 time=levels[level].time;
 stock=levels[level].stock;
 placed=[];
+segmentAnimations=[];
+vehicleX=75;
+victoryParticles=[];
+victoryAnimating=false;
 running=true;
 paused=false;
 helpWasPaused=false;
@@ -400,6 +396,34 @@ if(time<=0)endGame(false,'Time is up! The bridge was not completed. Try a new pl
 },1000);
 }
 
+/* Draw vehicle */
+function drawVehicle(x,y){
+ctx.save();
+ctx.translate(x,y);
+
+ctx.fillStyle='#e8a33b';
+ctx.fillRect(-17,-12,34,14);
+
+ctx.fillStyle='#31536a';
+ctx.fillRect(-10,-21,19,11);
+
+ctx.fillStyle='#bdeafa';
+ctx.fillRect(-7,-19,7,7);
+ctx.fillRect(2,-19,5,7);
+
+ctx.fillStyle='#263747';
+ctx.beginPath();
+ctx.arc(-10,3,5,0,Math.PI*2);
+ctx.arc(10,3,5,0,Math.PI*2);
+ctx.fill();
+
+ctx.fillStyle='#f6f6f6';
+ctx.fillRect(14,-8,3,4);
+
+ctx.restore();
+}
+
+/* Draw game scene */
 function draw(){
 ctx.clearRect(0,0,760,430);
 
@@ -441,10 +465,26 @@ ctx.stroke();
 
 const n=levels[level].segments;
 const sw=gapW/n;
+const now=performance.now();
 
 for(let i=0;i<n;i++){
 let x=startX+i*sw;
 let p=placed[i];
+
+ctx.save();
+
+if(p){
+let start=segmentAnimations[i]||0;
+let progress=start?Math.min(1,(now-start)/350):1;
+let scale=0.2+0.8*(1-Math.pow(1-progress,3));
+
+if(progress>=1)segmentAnimations[i]=0;
+
+ctx.translate(x+sw/2,baseY);
+ctx.scale(scale,scale);
+ctx.translate(-(x+sw/2),-baseY);
+}
+
 ctx.fillStyle=p?({wood:'#7b563c',steel:'#667d91',rope:'#e2ad4b'}[p]):'#ffffff88';
 ctx.strokeStyle=p?'#263b4b':'#3b6675';
 ctx.lineWidth=2;
@@ -460,6 +500,8 @@ ctx.fillStyle='#31576a';
 ctx.font='12px Arial';
 ctx.fillText('GAP '+(i+1),x+sw/2-20,baseY-17);
 }
+
+ctx.restore();
 }
 
 if(level===1){
@@ -477,19 +519,23 @@ ctx.fillText('HAZARD',hx+5,baseY-63);
 });
 }
 
-ctx.fillStyle='#f3b64d';
-ctx.beginPath();
-ctx.arc(75,baseY-62,13,0,Math.PI*2);
-ctx.fill();
+/* Animated vehicle */
+drawVehicle(vehicleX,baseY-23);
 
-ctx.fillStyle='#29465b';
-ctx.fillRect(63,baseY-48,24,34);
-ctx.fillRect(57,baseY-20,12,23);
-ctx.fillRect(81,baseY-20,12,23);
-
+/* Water label */
 ctx.fillStyle='#23465b';
 ctx.font='13px Arial';
 ctx.fillText('River crossing',310,390);
+
+/* Winning confetti */
+victoryParticles.forEach(p=>{
+ctx.save();
+ctx.translate(p.x,p.y);
+ctx.rotate(p.rotation);
+ctx.fillStyle=p.color;
+ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*1.5);
+ctx.restore();
+});
 
 if(paused){
 ctx.fillStyle='#07101dcc';
@@ -502,6 +548,21 @@ ctx.font='16px Arial';
 ctx.fillText('Click Resume to continue',380,245);
 ctx.textAlign='left';
 }
+}
+
+/* Bridge placement animation */
+function animatePlacement(){
+const start=performance.now();
+
+function frame(now){
+draw();
+if(now-start<370){
+requestAnimationFrame(frame);
+}else{
+draw();
+}
+}
+requestAnimationFrame(frame);
 }
 
 function selectMaterial(m){
@@ -518,6 +579,7 @@ document.querySelectorAll('[data-mat]').forEach(b=>{
 b.addEventListener('click',()=>selectMaterial(b.dataset.mat));
 });
 
+/* Place bridge segment */
 function placeBridgeSegment(clientX,clientY){
 if(!running||paused||won||lost)return;
 
@@ -546,6 +608,8 @@ return;
 }
 
 placed[i]=selected;
+segmentAnimations[i]=performance.now();
+
 stock-=cost;
 score+=cost*10;
 playSound(700);
@@ -553,7 +617,8 @@ playSound(700);
 $('stock').textContent=stock;
 $('score').textContent=score;
 $('message').textContent=names[selected]+' placed in section '+(i+1)+'. Keep going!';
-draw();
+
+animatePlacement();
 }
 
 canvas.addEventListener('pointerdown',e=>{
@@ -562,6 +627,7 @@ if(e.button!==0)return;
 placeBridgeSegment(e.clientX,e.clientY);
 },{passive:false});
 
+/* Bridge test */
 $('testBtn').addEventListener('click',()=>{
 if(!running||paused)return;
 
@@ -588,6 +654,82 @@ return;
 endGame(true,'Excellent work! Your bridge passed the safety test.');
 });
 
+/* Victory animation */
+function startVictoryAnimation(msg){
+victoryAnimating=true;
+vehicleX=75;
+victoryParticles=[];
+
+const colors=['#ffc857','#58d7e8','#6ee7a8','#ff7777','#ffffff'];
+
+for(let i=0;i<100;i++){
+victoryParticles.push({
+x:Math.random()*760,
+y:-Math.random()*430,
+speed:2+Math.random()*4,
+drift:(Math.random()-0.5)*2,
+size:5+Math.random()*7,
+rotation:Math.random()*6,
+spin:(Math.random()-0.5)*0.15,
+color:colors[Math.floor(Math.random()*colors.length)]
+});
+}
+
+const start=performance.now();
+const duration=2400;
+
+function frame(now){
+if(!victoryAnimating)return;
+
+let progress=Math.min(1,(now-start)/duration);
+let eased=1-Math.pow(1-progress,3);
+
+vehicleX=75+(eased*610);
+
+victoryParticles.forEach(p=>{
+p.y+=p.speed;
+p.x+=p.drift;
+p.rotation+=p.spin;
+
+if(p.y>440){
+p.y=-10;
+p.x=Math.random()*760;
+}
+if(p.x<0)p.x=760;
+if(p.x>760)p.x=0;
+});
+
+draw();
+
+if(progress<1){
+requestAnimationFrame(frame);
+}else{
+victoryAnimating=false;
+vehicleX=690;
+draw();
+finishVictory(msg);
+}
+}
+
+requestAnimationFrame(frame);
+}
+
+/* Show successful result after animation */
+function finishVictory(msg){
+const bestScore=Math.max(Number(localStorage.getItem('bridgeBuilderBestScore')||0),score);
+localStorage.setItem('bridgeBuilderBestScore',bestScore);
+
+$('message').textContent=msg;
+$('nextBtn').disabled=level===1;
+
+$('modalTitle').textContent=level===0?'Level 1 Complete!':'You Won!';
+$('modalText').textContent=(level===0?'Great strategy. Level 2 is now unlocked, with moving hazard zones.':'You completed both bridge-building levels. Final score: '+score)+' Best Score: '+bestScore;
+
+$('startBtn').textContent=level===0?'Play Level 2':'Play Again';
+$('overlay').style.display='grid';
+}
+
+/* End game */
 function endGame(success,msg){
 running=false;
 paused=false;
@@ -596,31 +738,28 @@ clearInterval(tick);
 tick=null;
 $('pauseBtn').disabled=true;
 $('pauseBtn').textContent='⏸ Pause';
+
 won=success;
-
-if(success)playSound(900,0.3);
-
 lost=!success;
-$('message').textContent=msg;
 
 if(success){
-const bestScore=Math.max(Number(localStorage.getItem('bridgeBuilderBestScore')||0),score);
-localStorage.setItem('bridgeBuilderBestScore',bestScore);
-$('nextBtn').disabled=level===1;
-$('modalTitle').textContent=level===0?'Level 1 Complete!':'You Won!';
-$('modalText').textContent=(level===0?'Great strategy. Level 2 is now unlocked, with moving hazard zones.':'You completed both bridge-building levels. Final score: '+score)+' Best Score: '+bestScore;
-$('startBtn').textContent=level===0?'Play Level 2':'Play Again';
-}else{
+playSound(900,0.3);
+$('message').textContent='Bridge complete! Your vehicle is crossing...';
+startVictoryAnimation(msg);
+return;
+}
+
+$('message').textContent=msg;
 $('modalTitle').textContent='Try Again';
 $('modalText').textContent=msg;
 $('startBtn').textContent='Restart Level';
-}
-
 $('overlay').style.display='grid';
 }
 
+/* Start button */
 $('startBtn').addEventListener('click',()=>{
 $('overlay').style.display='none';
+
 if(won&&level===0){
 reset(1);
 }else if(won&&level===1){
@@ -631,20 +770,26 @@ reset(level);
 }
 });
 
+/* Restart */
 $('restartBtn').addEventListener('click',()=>{
+victoryAnimating=false;
 $('overlay').style.display='none';
 reset(level);
 });
 
+/* Next level */
 $('nextBtn').addEventListener('click',()=>{
 if(level===0&&won){
+victoryAnimating=false;
 $('overlay').style.display='none';
 reset(1);
 }
 });
 
+/* Level selection */
 $('lvl1').addEventListener('click',()=>{
 if(!running&&level!==0){
+victoryAnimating=false;
 $('overlay').style.display='none';
 reset(0);
 }else if(running&&!paused&&level!==0){
@@ -655,6 +800,7 @@ reset(0);
 
 $('lvl2').addEventListener('click',()=>{
 if(level===1){
+victoryAnimating=false;
 $('overlay').style.display='none';
 reset(1);
 }else{
@@ -662,6 +808,7 @@ $('message').textContent='Complete Level 1 to unlock Level 2.';
 }
 });
 
+/* Moving hazards */
 setInterval(()=>{
 if(level===1&&running&&!paused){
 hazardTick++;
