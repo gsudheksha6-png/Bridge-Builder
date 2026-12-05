@@ -79,7 +79,7 @@ const levels=[
 let level=0,time=60,stock=10,score=0,selected='wood',placed=[],running=false,won=false,lost=false,tick=null,hazardTick=0;
 const values={wood:2,steel:3,rope:1},names={wood:'Wood',steel:'Steel',rope:'Rope'};
 const startX=145,endX=615,baseY=260,gapW=470;
-function reset(l=level){level=l;time=levels[level].time;stock=levels[level].stock;placed=[];running=true;won=false;lost=false;hazardTick=0;$('levelText').textContent=(level+1)+' / 2';$('timer').textContent=time+'s';$('stock').textContent=stock;$('score').textContent=score;$('lvl1').classList.toggle('active',level===0);$('lvl2').classList.toggle('active',level===1);$('lvl2').textContent=level===1?'Level 2':'Level 2 🔒';$('nextBtn').disabled=true;$('message').textContent='Choose a material, then click a bridge gap to place a segment.';draw();clearInterval(tick);tick=setInterval(()=>{if(!running)return;time--;$('timer').textContent=time+'s';if(time<=0)endGame(false,'Time is up! The bridge was not completed. Try a new plan.');},1000);}
+function reset(l=level){level=l;time=levels[level].time;stock=levels[level].stock;placed=[];running=true;startBackgroundMusic();won=false;lost=false;hazardTick=0;$('levelText').textContent=(level+1)+' / 2';$('timer').textContent=time+'s';$('stock').textContent=stock;$('score').textContent=score;$('lvl1').classList.toggle('active',level===0);$('lvl2').classList.toggle('active',level===1);$('lvl2').textContent=level===1?'Level 2':'Level 2 🔒';$('nextBtn').disabled=true;$('message').textContent='Choose a material, then click a bridge gap to place a segment.';draw();clearInterval(tick);tick=setInterval(()=>{if(!running)return;time--;$('timer').textContent=time+'s';if(time<=0)endGame(false,'Time is up! The bridge was not completed. Try a new plan.');},1000);}
 function draw(){
  ctx.clearRect(0,0,760,430);
  // sky and river
@@ -124,7 +124,55 @@ function playSound(frequency, duration = 0.12) {
   oscillator.start();
   oscillator.stop(audioContext.currentTime + duration);
 }
+let musicTimer = null;
+let musicNoteIndex = 0;
 
+const musicNotes = [392, 440, 523.25, 440, 349.23, 392, 440, 523.25];
+
+function playBackgroundNote(frequency) {
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+
+  oscillator.type = 'sine';
+  oscillator.frequency.value = frequency;
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+
+  const now = audioContext.currentTime;
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.025, now + 0.06);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+
+  oscillator.start(now);
+  oscillator.stop(now + 0.5);
+}
+
+function startBackgroundMusic() {
+  if (audioContext.state === 'suspended') audioContext.resume();
+  if (musicTimer !== null) return;
+
+  musicNoteIndex = 0;
+  playBackgroundNote(musicNotes[musicNoteIndex]);
+
+  musicNoteIndex = (musicNoteIndex + 1) % musicNotes.length;
+
+  musicTimer = setInterval(() => {
+    if (!running) {
+      stopBackgroundMusic();
+      return;
+    }
+
+    playBackgroundNote(musicNotes[musicNoteIndex]);
+    musicNoteIndex = (musicNoteIndex + 1) % musicNotes.length;
+  }, 500);
+}
+
+function stopBackgroundMusic() {
+  if (musicTimer !== null) {
+    clearInterval(musicTimer);
+    musicTimer = null;
+  }
+}
 function selectMaterial(m){selected=m;playSound(500);$('selectedText').textContent='Selected: '+names[m];document.querySelectorAll('[data-mat]').forEach(b=>b.textContent=b.dataset.mat===m?'Selected':'Select');}
 document.querySelectorAll('[data-mat]').forEach(b=>b.addEventListener('click',()=>selectMaterial(b.dataset.mat)));
 function placeBridgeSegment(clientX,clientY){
@@ -152,6 +200,7 @@ canvas.addEventListener('pointerdown',e=>{
 $('testBtn').addEventListener('click',()=>{if(!running)return;let count=placed.filter(Boolean).length;if(count!==levels[level].segments){$('message').textContent=`Bridge incomplete: ${count} of ${levels[level].segments} sections built.`;return;}let strong=placed.filter(x=>x==='steel').length;let rope=placed.filter(x=>x==='rope').length;if(level===0&&rope>2){$('message').textContent='The bridge needs more support. Replace some rope sections with wood or steel.';return;}if(level===1&&strong<2){$('message').textContent='Level 2 needs at least 2 steel sections to handle the moving hazard zones.';return;}endGame(true,'Excellent work! Your bridge passed the safety test.');});
 function endGame(success,msg){
   running=false;
+  stopBackgroundMusic();
   clearInterval(tick);
   won=success;
   if(success) playSound(900, 0.3);
