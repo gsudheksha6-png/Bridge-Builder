@@ -126,7 +126,26 @@ canvas.addEventListener('pointerdown',e=>{
  placeBridgeSegment(e.clientX,e.clientY);
 },{passive:false});
 $('testBtn').addEventListener('click',()=>{if(!running)return;let count=placed.filter(Boolean).length;if(count!==levels[level].segments){$('message').textContent=`Bridge incomplete: ${count} of ${levels[level].segments} sections built.`;return;}let strong=placed.filter(x=>x==='steel').length;let rope=placed.filter(x=>x==='rope').length;if(level===0&&rope>2){$('message').textContent='The bridge needs more support. Replace some rope sections with wood or steel.';return;}if(level===1&&strong<2){$('message').textContent='Level 2 needs at least 2 steel sections to handle the moving hazard zones.';return;}endGame(true,'Excellent work! Your bridge passed the safety test.');});
-function endGame(success,msg){running=false;clearInterval(tick);won=success;lost=!success;$('message').textContent=msg;if(success){$('nextBtn').disabled=level===1;$('modalTitle').textContent=level===0?'Level 1 Complete!':'You Won!';$('modalText').textContent=level===0?'Great strategy. Level 2 is now unlocked, with moving hazard zones.':'You completed both bridge-building levels. Final score: '+score;$('startBtn').textContent=level===0?'Play Level 2':'Play Again';}else{$('modalTitle').textContent='Try Again';$('modalText').textContent=msg;$('startBtn').textContent='Restart Level';}$('overlay').style.display='grid';}
+function endGame(success,msg){
+  running=false;
+  clearInterval(tick);
+  won=success;
+  lost=!success;
+  $('message').textContent=msg;
+  if(success){
+    const bestScore=Math.max(Number(localStorage.getItem('bridgeBuilderBestScore')||0),score);
+    localStorage.setItem('bridgeBuilderBestScore',bestScore);
+    $('nextBtn').disabled=level===1;
+    $('modalTitle').textContent=level===0?'Level 1 Complete!':'You Won!';
+    $('modalText').textContent=(level===0?'Great strategy. Level 2 is now unlocked, with moving hazard zones.':'You completed both bridge-building levels. Final score: '+score)+ ' Best Score: '+bestScore;
+    $('startBtn').textContent=level===0?'Play Level 2':'Play Again';
+  }else{
+    $('modalTitle').textContent='Try Again';
+    $('modalText').textContent=msg;
+    $('startBtn').textContent='Restart Level';
+  }
+  $('overlay').style.display='grid';
+}
 $('startBtn').addEventListener('click',()=>{$('overlay').style.display='none';if(won&&level===0){reset(1);}else if(won&&level===1){score=0;reset(0);}else reset(level);});
 $('restartBtn').addEventListener('click',()=>{ $('overlay').style.display='none';reset(level);});
 $('nextBtn').addEventListener('click',()=>{if(level===0&&won){$('overlay').style.display='none';reset(1);}});
