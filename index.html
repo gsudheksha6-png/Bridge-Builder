@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,227 +7,513 @@
 <title>Bridge Builder — G0100</title>
 <style>
 :root{--bg:#101827;--panel:#182438;--panel2:#21324b;--text:#f3f6fb;--muted:#a9b7ca;--cyan:#58d7e8;--gold:#ffc857;--green:#6ee7a8;--red:#ff7777}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#0e1726,#172b42);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh}
-.wrap{max-width:1100px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
-h1{font-size:clamp(25px,4vw,38px);margin:0}.sub{color:var(--muted);margin:6px 0 0}.pill{background:#243750;border:1px solid #3a526f;padding:8px 13px;border-radius:30px;color:#dbe9f7;font-size:13px}
-.layout{display:grid;grid-template-columns:1fr 290px;gap:16px;margin-top:20px}.gamebox,.side{background:rgba(24,36,56,.96);border:1px solid #30435e;border-radius:18px;padding:16px;box-shadow:0 12px 30px #0003}
-canvas{width:100%;height:auto;display:block;touch-action:none;-webkit-user-select:none;user-select:none;background:#b9e5f3;border-radius:12px;border:2px solid #405a74;touch-action:none; -webkit-tap-highlight-color:transparent}
-.hud{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.stat{background:#243750;border-radius:10px;padding:9px 12px;flex:1;min-width:90px}.stat small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.7px}.stat strong{font-size:20px}
-.side h2{font-size:18px;margin:2px 0 12px}.materials{display:grid;gap:9px}.material{display:flex;align-items:center;justify-content:space-between;background:#243750;border:1px solid #3b526e;border-radius:12px;padding:10px}
-.material b{display:block}.material small{color:var(--muted)}button{border:0;border-radius:10px;padding:10px 13px;font-weight:700;cursor:pointer;background:var(--cyan);color:#102033}button:hover{filter:brightness(1.08)}button:disabled{opacity:.4;cursor:not-allowed}button{min-height:42px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.material button{padding:8px 11px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.secondary{background:#344a66;color:white}.danger{background:#75404b;color:white}.hint{font-size:13px;color:var(--muted);line-height:1.5}.message{margin-top:12px;min-height:48px;background:#111d2e;border-radius:10px;padding:11px;color:#dce9f6;font-size:14px;line-height:1.45}
-.levels{display:flex;gap:8px;margin:0 0 12px}.level{background:#344a66;color:white}.level.active{background:var(--gold);color:#192334}.legend{display:flex;gap:12px;flex-wrap:wrap;color:#32465a;font-size:12px;margin:9px 2px 0}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
-.overlay{position:fixed;inset:0;background:#07101dcc;display:grid;place-items:center;padding:18px;z-index:5}.modal{max-width:480px;width:100%;background:#1b2b42;border:1px solid #49617d;border-radius:20px;padding:26px;text-align:center;box-shadow:0 20px 70px #0008}.modal h2{font-size:28px;margin:0 0 8px}.modal p{color:#c2d0e0;line-height:1.6}.modal button{margin-top:8px;min-width:130px}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#0e1726,#172b42);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+h1{font-size:clamp(25px,4vw,38px);margin:0}
+.sub{color:var(--muted);margin:6px 0 0}
+.pill{background:#243750;border:1px solid #3a526f;padding:8px 13px;border-radius:30px;color:#dbe9f7;font-size:13px}
+.layout{display:grid;grid-template-columns:1fr 290px;gap:16px;margin-top:20px}
+.gamebox,.side{background:rgba(24,36,56,.96);border:1px solid #30435e;border-radius:18px;padding:16px;box-shadow:0 12px 30px #0003}
+canvas{width:100%;height:auto;display:block;touch-action:none;-webkit-user-select:none;user-select:none;background:#b9e5f3;border-radius:12px;border:2px solid #405a74;-webkit-tap-highlight-color:transparent}
+.hud{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.stat{background:#243750;border-radius:10px;padding:9px 12px;flex:1;min-width:90px}
+.stat small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.7px}
+.stat strong{font-size:20px}
+.side h2{font-size:18px;margin:2px 0 12px}
+.materials{display:grid;gap:9px}
+.material{display:flex;align-items:center;justify-content:space-between;background:#243750;border:1px solid #3b526e;border-radius:12px;padding:10px}
+.material b{display:block}
+.material small{color:var(--muted)}
+button{border:0;border-radius:10px;padding:10px 13px;font-weight:700;cursor:pointer;background:var(--cyan);color:#102033;min-height:42px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:hover{filter:brightness(1.08)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.material button{padding:8px 11px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.secondary{background:#344a66;color:white}
+.danger{background:#75404b;color:white}
+.hint{font-size:13px;color:var(--muted);line-height:1.5}
+.message{margin-top:12px;min-height:48px;background:#111d2e;border-radius:10px;padding:11px;color:#dce9f6;font-size:14px;line-height:1.45}
+.levels{display:flex;gap:8px;margin:0 0 12px}
+.level{background:#344a66;color:white}
+.level.active{background:var(--gold);color:#192334}
+.legend{display:flex;gap:12px;flex-wrap:wrap;color:#32465a;font-size:12px;margin:9px 2px 0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.overlay{position:fixed;inset:0;background:#07101dcc;display:grid;place-items:center;padding:18px;z-index:5}
+.modal{max-width:480px;width:100%;background:#1b2b42;border:1px solid #49617d;border-radius:20px;padding:26px;text-align:center;box-shadow:0 20px 70px #0008}
+.modal h2{font-size:28px;margin:0 0 8px}
+.modal p{color:#c2d0e0;line-height:1.6}
+.modal button{margin-top:8px;min-width:130px}
+#musicBtn{position:fixed;top:15px;right:15px;z-index:10;background:#344a66;color:white}
 footer{text-align:center;color:#8192a8;font-size:12px;margin:18px 0 4px}
-@media(max-width:800px){.layout{grid-template-columns:1fr;gap:12px}.side{order:2}.wrap{padding:12px}.gamebox,.side{padding:10px}.hud{gap:7px}.stat{min-width:calc(50% - 7px);padding:8px}.stat strong{font-size:18px}.levels button,.material button,.actions button{min-height:52px;font-size:14px}.material{gap:8px;padding:9px}.actions button{flex:1}.legend{font-size:11px;gap:8px}h1{font-size:26px}}
+@media(max-width:800px){
+.layout{grid-template-columns:1fr;gap:12px}
+.side{order:2}
+.wrap{padding:12px}
+.gamebox,.side{padding:10px}
+.hud{gap:7px}
+.stat{min-width:calc(50% - 7px);padding:8px}
+.stat strong{font-size:18px}
+.levels button,.material button,.actions button{min-height:52px;font-size:14px}
+.material{gap:8px;padding:9px}
+.actions button{flex:1}
+.legend{font-size:11px;gap:8px}
+h1{font-size:26px}
+}
 </style>
 </head>
 <body>
+
+<button id="musicBtn">Music: ON 🔊</button>
+
 <div class="wrap">
-  <header class="top">
-    <div><h1>🌉 Bridge Builder</h1><p class="sub">Plan smart. Use your materials. Build before time runs out.</p></div>
-    <span class="pill">G0100 · Strategy Game</span>
-  </header>
-  <div class="layout">
-    <main class="gamebox">
-      <div class="hud">
-        <div class="stat"><small>Level</small><strong id="levelText">1 / 2</strong></div>
-        <div class="stat"><small>Time left</small><strong id="timer">60s</strong></div>
-        <div class="stat"><small>Materials left</small><strong id="stock">10</strong></div>
-        <div class="stat"><small>Score</small><strong id="score">0</strong></div>
-      </div>
-      <div class="levels"><button class="level active" id="lvl1">Level 1</button><button class="level" id="lvl2">Level 2 🔒</button></div>
-      <canvas id="game" width="760" height="430" aria-label="Bridge building game canvas"></canvas>
-      <div class="legend">
-        <span><i class="dot" style="background:#7b563c"></i>Wood</span>
-        <span><i class="dot" style="background:#667d91"></i>Steel</span>
-        <span><i class="dot" style="background:#e2ad4b"></i>Rope</span>
-        <span>Click a gap point to place a bridge segment.</span>
-      </div>
-      <div class="message" id="message">Choose a material, then click the highlighted bridge gap to build. Complete the bridge before the timer ends!</div>
-    </main>
-    <aside class="side">
-      <h2>🧰 Material Store</h2>
-      <div class="materials">
-        <div class="material"><div><b>🪵 Wood</b><small>2 points · balanced</small></div><button data-mat="wood">Select</button></div>
-        <div class="material"><div><b>🔩 Steel</b><small>3 points · strong</small></div><button data-mat="steel">Select</button></div>
-        <div class="material"><div><b>🪢 Rope</b><small>1 point · light</small></div><button data-mat="rope">Select</button></div>
-      </div>
-      <p class="hint" id="selectedText">Selected: Wood</p>
-      <div class="actions">
-        <button id="testBtn">Test Bridge</button>
-        <button class="secondary" id="restartBtn">Restart</button>
-      </div>
-      <div class="actions"><button class="secondary" id="nextBtn" disabled>Next Level →</button></div>
-      <p class="hint">Tip: You have a limited material budget. Use stronger materials where the bridge needs support. Level 2 adds moving hazard zones, so plan carefully.</p>
-    </aside>
-  </div>
-  <footer>Bridge Builder · A small HTML5 Canvas + JavaScript game</footer>
+<header class="top">
+<div>
+<h1>🌉 Bridge Builder</h1>
+<p class="sub">Plan smart. Use your materials. Build before time runs out.</p>
 </div>
+<span class="pill">G0100 · Strategy Game</span>
+</header>
+
+<div class="layout">
+<main class="gamebox">
+<div class="hud">
+<div class="stat"><small>Level</small><strong id="levelText">1 / 2</strong></div>
+<div class="stat"><small>Time left</small><strong id="timer">60s</strong></div>
+<div class="stat"><small>Materials left</small><strong id="stock">10</strong></div>
+<div class="stat"><small>Score</small><strong id="score">0</strong></div>
+</div>
+
+<div class="levels">
+<button class="level active" id="lvl1">Level 1</button>
+<button class="level" id="lvl2">Level 2 🔒</button>
+</div>
+
+<canvas id="game" width="760" height="430" aria-label="Bridge building game canvas"></canvas>
+
+<div class="legend">
+<span><i class="dot" style="background:#7b563c"></i>Wood</span>
+<span><i class="dot" style="background:#667d91"></i>Steel</span>
+<span><i class="dot" style="background:#e2ad4b"></i>Rope</span>
+<span>Click a gap point to place a bridge segment.</span>
+</div>
+
+<div class="message" id="message">Choose a material, then click the highlighted bridge gap to build. Complete the bridge before the timer ends!</div>
+</main>
+
+<aside class="side">
+<h2>🧰 Material Store</h2>
+<div class="materials">
+<div class="material"><div><b>🪵 Wood</b><small>2 points · balanced</small></div><button data-mat="wood">Select</button></div>
+<div class="material"><div><b>🔩 Steel</b><small>3 points · strong</small></div><button data-mat="steel">Select</button></div>
+<div class="material"><div><b>🪢 Rope</b><small>1 point · light</small></div><button data-mat="rope">Select</button></div>
+</div>
+
+<p class="hint" id="selectedText">Selected: Wood</p>
+
+<div class="actions">
+<button id="testBtn">Test Bridge</button>
+<button class="secondary" id="restartBtn">Restart</button>
+</div>
+
+<div class="actions">
+<button class="secondary" id="nextBtn" disabled>Next Level →</button>
+</div>
+
+<p class="hint">Tip: You have a limited material budget. Use stronger materials where the bridge needs support. Level 2 adds moving hazard zones, so plan carefully.</p>
+</aside>
+</div>
+
+<footer>Bridge Builder · A small HTML5 Canvas + JavaScript game</footer>
+</div>
+
 <div class="overlay" id="overlay">
- <div class="modal">
-  <h2 id="modalTitle">Welcome, Builder!</h2>
-  <p id="modalText">Build a safe bridge across the river. Pick materials and fill every gap before the timer reaches zero.</p>
-  <button id="startBtn">Start Game</button>
- </div>
+<div class="modal">
+<h2 id="modalTitle">Welcome, Builder!</h2>
+<p id="modalText">Build a safe bridge across the river. Pick materials and fill every gap before the timer reaches zero.</p>
+<button id="startBtn">Start Game</button>
 </div>
+</div>
+
 <script>
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const canvas=document.getElementById('game');
+const ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
+
 const levels=[
- {time:60,stock:10,segments:5, hazards:[]},
- {time:55,stock:12,segments:6, hazards:[{x:310,w:65,phase:0},{x:530,w:55,phase:2}]}
+{time:60,stock:10,segments:5,hazards:[]},
+{time:55,stock:12,segments:6,hazards:[{x:310,w:65,phase:0},{x:530,w:55,phase:2}]}
 ];
-let level=0,time=60,stock=10,score=0,selected='wood',placed=[],running=false,won=false,lost=false,tick=null,hazardTick=0;
-const values={wood:2,steel:3,rope:1},names={wood:'Wood',steel:'Steel',rope:'Rope'};
+
+let level=0,time=60,stock=10,score=0,selected='wood';
+let placed=[],running=false,won=false,lost=false,tick=null,hazardTick=0;
+
+const values={wood:2,steel:3,rope:1};
+const names={wood:'Wood',steel:'Steel',rope:'Rope'};
 const startX=145,endX=615,baseY=260,gapW=470;
-function reset(l=level){level=l;time=levels[level].time;stock=levels[level].stock;placed=[];running=true;startBackgroundMusic();won=false;lost=false;hazardTick=0;$('levelText').textContent=(level+1)+' / 2';$('timer').textContent=time+'s';$('stock').textContent=stock;$('score').textContent=score;$('lvl1').classList.toggle('active',level===0);$('lvl2').classList.toggle('active',level===1);$('lvl2').textContent=level===1?'Level 2':'Level 2 🔒';$('nextBtn').disabled=true;$('message').textContent='Choose a material, then click a bridge gap to place a segment.';draw();clearInterval(tick);tick=setInterval(()=>{if(!running)return;time--;$('timer').textContent=time+'s';if(time<=0)endGame(false,'Time is up! The bridge was not completed. Try a new plan.');},1000);}
+
+const audioContext=new (window.AudioContext||window.webkitAudioContext)();
+
+function playSound(frequency,duration=0.12){
+if(audioContext.state==='suspended')audioContext.resume();
+const oscillator=audioContext.createOscillator();
+const gain=audioContext.createGain();
+oscillator.frequency.value=frequency;
+oscillator.connect(gain);
+gain.connect(audioContext.destination);
+gain.gain.setValueAtTime(0.08,audioContext.currentTime);
+gain.gain.exponentialRampToValueAtTime(0.001,audioContext.currentTime+duration);
+oscillator.start();
+oscillator.stop(audioContext.currentTime+duration);
+}
+
+// Background music
+let musicTimer=null;
+let musicNoteIndex=0;
+let musicOn=true;
+
+const musicNotes=[392,440,523.25,440,349.23,392,440,523.25];
+
+function playBackgroundNote(frequency){
+const oscillator=audioContext.createOscillator();
+const gain=audioContext.createGain();
+oscillator.type='sine';
+oscillator.frequency.value=frequency;
+oscillator.connect(gain);
+gain.connect(audioContext.destination);
+
+const now=audioContext.currentTime;
+gain.gain.setValueAtTime(0.0001,now);
+gain.gain.exponentialRampToValueAtTime(0.025,now+0.06);
+gain.gain.exponentialRampToValueAtTime(0.0001,now+0.48);
+oscillator.start(now);
+oscillator.stop(now+0.5);
+}
+
+function startBackgroundMusic(){
+if(!musicOn||!running)return;
+if(audioContext.state==='suspended')audioContext.resume();
+if(musicTimer!==null)return;
+
+musicNoteIndex=0;
+playBackgroundNote(musicNotes[musicNoteIndex]);
+musicNoteIndex=(musicNoteIndex+1)%musicNotes.length;
+
+musicTimer=setInterval(()=>{
+if(!running||!musicOn){
+stopBackgroundMusic();
+return;
+}
+playBackgroundNote(musicNotes[musicNoteIndex]);
+musicNoteIndex=(musicNoteIndex+1)%musicNotes.length;
+},500);
+}
+
+function stopBackgroundMusic(){
+if(musicTimer!==null){
+clearInterval(musicTimer);
+musicTimer=null;
+}
+}
+
+// Music ON/OFF button
+$('musicBtn').addEventListener('click',()=>{
+musicOn=!musicOn;
+if(musicOn){
+$('musicBtn').textContent='Music: ON 🔊';
+if(running)startBackgroundMusic();
+}else{
+$('musicBtn').textContent='Music: OFF 🔇';
+stopBackgroundMusic();
+}
+});
+
+function reset(l=level){
+level=l;
+time=levels[level].time;
+stock=levels[level].stock;
+placed=[];
+running=true;
+
+if(musicOn)startBackgroundMusic();
+
+won=false;
+lost=false;
+hazardTick=0;
+
+$('levelText').textContent=(level+1)+' / 2';
+$('timer').textContent=time+'s';
+$('stock').textContent=stock;
+$('score').textContent=score;
+$('lvl1').classList.toggle('active',level===0);
+$('lvl2').classList.toggle('active',level===1);
+$('lvl2').textContent=level===1?'Level 2':'Level 2 🔒';
+$('nextBtn').disabled=true;
+$('message').textContent='Choose a material, then click a bridge gap to place a segment.';
+
+draw();
+clearInterval(tick);
+
+tick=setInterval(()=>{
+if(!running)return;
+time--;
+$('timer').textContent=time+'s';
+if(time<=0)endGame(false,'Time is up! The bridge was not completed. Try a new plan.');
+},1000);
+}
+
 function draw(){
- ctx.clearRect(0,0,760,430);
- // sky and river
- let sky=ctx.createLinearGradient(0,0,0,430);sky.addColorStop(0,'#bceafa');sky.addColorStop(1,'#e6f7f7');ctx.fillStyle=sky;ctx.fillRect(0,0,760,430);
- ctx.fillStyle='#78c6d6';ctx.fillRect(0,baseY+38,760,150);
- ctx.fillStyle='#65b7ca';for(let i=0;i<8;i++){ctx.beginPath();ctx.ellipse((i*120+hazardTick*2)%820,330+(i%3)*25,35,4,0,0,Math.PI*2);ctx.fill();}
- // banks
- ctx.fillStyle='#6c9b65';ctx.fillRect(0,baseY-28,145,220);ctx.fillRect(615,baseY-28,145,220);
- ctx.fillStyle='#477a4d';ctx.fillRect(0,baseY-28,145,18);ctx.fillRect(615,baseY-28,145,18);
- // labels
- ctx.fillStyle='#25475a';ctx.font='bold 15px Arial';ctx.fillText('START',45,baseY-42);ctx.fillText('FINISH',650,baseY-42);
- // bridge anchors and dashed slots
- ctx.strokeStyle='#526b7a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(145,baseY);ctx.lineTo(615,baseY);ctx.stroke();
- const n=levels[level].segments,sw=gapW/n;
- for(let i=0;i<n;i++){let x=startX+i*sw;let p=placed[i];ctx.fillStyle=p?({wood:'#7b563c',steel:'#667d91',rope:'#e2ad4b'}[p]):'#ffffff88';ctx.strokeStyle=p? '#263b4b':'#3b6675';ctx.lineWidth=2;ctx.fillRect(x+3,baseY-8,sw-6,16);ctx.strokeRect(x+3,baseY-8,sw-6,16);if(p){ctx.fillStyle='#fff';ctx.font='bold 11px Arial';ctx.fillText(p.toUpperCase(),x+sw/2-14,baseY+4);}else{ctx.fillStyle='#31576a';ctx.font='12px Arial';ctx.fillText('GAP '+(i+1),x+sw/2-20,baseY-17);}}
- // hazard bands on level 2
- if(level===1){levels[1].hazards.forEach((h,i)=>{let hx=h.x+Math.sin((hazardTick/8)+i)*45;ctx.fillStyle='#e56c6c55';ctx.fillRect(hx,baseY-55,h.w,120);ctx.strokeStyle='#d45d5d';ctx.setLineDash([6,5]);ctx.strokeRect(hx,baseY-55,h.w,120);ctx.setLineDash([]);ctx.fillStyle='#9a3e48';ctx.font='bold 12px Arial';ctx.fillText('HAZARD',hx+5,baseY-63);});}
- // little builder
- ctx.fillStyle='#f3b64d';ctx.beginPath();ctx.arc(75,baseY-62,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#29465b';ctx.fillRect(63,baseY-48,24,34);ctx.fillRect(57,baseY-20,12,23);ctx.fillRect(81,baseY-20,12,23);
- ctx.fillStyle='#23465b';ctx.font='13px Arial';ctx.fillText('River crossing',310,390);
+ctx.clearRect(0,0,760,430);
+
+let sky=ctx.createLinearGradient(0,0,0,430);
+sky.addColorStop(0,'#bceafa');
+sky.addColorStop(1,'#e6f7f7');
+ctx.fillStyle=sky;
+ctx.fillRect(0,0,760,430);
+
+ctx.fillStyle='#78c6d6';
+ctx.fillRect(0,baseY+38,760,150);
+
+ctx.fillStyle='#65b7ca';
+for(let i=0;i<8;i++){
+ctx.beginPath();
+ctx.ellipse((i*120+hazardTick*2)%820,330+(i%3)*25,35,4,0,0,Math.PI*2);
+ctx.fill();
 }
 
-const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+ctx.fillStyle='#6c9b65';
+ctx.fillRect(0,baseY-28,145,220);
+ctx.fillRect(615,baseY-28,145,220);
 
-function playSound(frequency, duration = 0.12) {
-  if (audioContext.state === 'suspended') {
-    audioContext.resume();
-  }
-  const oscillator = audioContext.createOscillator();
-  const gain = audioContext.createGain();
+ctx.fillStyle='#477a4d';
+ctx.fillRect(0,baseY-28,145,18);
+ctx.fillRect(615,baseY-28,145,18);
 
-  oscillator.frequency.value = frequency;
-  oscillator.connect(gain);
-  gain.connect(audioContext.destination);
+ctx.fillStyle='#25475a';
+ctx.font='bold 15px Arial';
+ctx.fillText('START',45,baseY-42);
+ctx.fillText('FINISH',650,baseY-42);
 
-  gain.gain.setValueAtTime(0.08, audioContext.currentTime);
-  gain.gain.exponentialRampToValueAtTime(
-    0.001,
-    audioContext.currentTime + duration
-  );
+ctx.strokeStyle='#526b7a';
+ctx.lineWidth=5;
+ctx.beginPath();
+ctx.moveTo(145,baseY);
+ctx.lineTo(615,baseY);
+ctx.stroke();
 
-  oscillator.start();
-  oscillator.stop(audioContext.currentTime + duration);
+const n=levels[level].segments;
+const sw=gapW/n;
+
+for(let i=0;i<n;i++){
+let x=startX+i*sw;
+let p=placed[i];
+ctx.fillStyle=p?({wood:'#7b563c',steel:'#667d91',rope:'#e2ad4b'}[p]):'#ffffff88';
+ctx.strokeStyle=p?'#263b4b':'#3b6675';
+ctx.lineWidth=2;
+ctx.fillRect(x+3,baseY-8,sw-6,16);
+ctx.strokeRect(x+3,baseY-8,sw-6,16);
+
+if(p){
+ctx.fillStyle='#fff';
+ctx.font='bold 11px Arial';
+ctx.fillText(p.toUpperCase(),x+sw/2-14,baseY+4);
+}else{
+ctx.fillStyle='#31576a';
+ctx.font='12px Arial';
+ctx.fillText('GAP '+(i+1),x+sw/2-20,baseY-17);
 }
-let musicTimer = null;
-let musicNoteIndex = 0;
-
-const musicNotes = [392, 440, 523.25, 440, 349.23, 392, 440, 523.25];
-
-function playBackgroundNote(frequency) {
-  const oscillator = audioContext.createOscillator();
-  const gain = audioContext.createGain();
-
-  oscillator.type = 'sine';
-  oscillator.frequency.value = frequency;
-  oscillator.connect(gain);
-  gain.connect(audioContext.destination);
-
-  const now = audioContext.currentTime;
-  gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(0.025, now + 0.06);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
-
-  oscillator.start(now);
-  oscillator.stop(now + 0.5);
 }
 
-function startBackgroundMusic() {
-  if (audioContext.state === 'suspended') audioContext.resume();
-  if (musicTimer !== null) return;
-
-  musicNoteIndex = 0;
-  playBackgroundNote(musicNotes[musicNoteIndex]);
-
-  musicNoteIndex = (musicNoteIndex + 1) % musicNotes.length;
-
-  musicTimer = setInterval(() => {
-    if (!running) {
-      stopBackgroundMusic();
-      return;
-    }
-
-    playBackgroundNote(musicNotes[musicNoteIndex]);
-    musicNoteIndex = (musicNoteIndex + 1) % musicNotes.length;
-  }, 500);
+if(level===1){
+levels[1].hazards.forEach((h,i)=>{
+let hx=h.x+Math.sin((hazardTick/8)+i)*45;
+ctx.fillStyle='#e56c6c55';
+ctx.fillRect(hx,baseY-55,h.w,120);
+ctx.strokeStyle='#d45d5d';
+ctx.setLineDash([6,5]);
+ctx.strokeRect(hx,baseY-55,h.w,120);
+ctx.setLineDash([]);
+ctx.fillStyle='#9a3e48';
+ctx.font='bold 12px Arial';
+ctx.fillText('HAZARD',hx+5,baseY-63);
+});
 }
 
-function stopBackgroundMusic() {
-  if (musicTimer !== null) {
-    clearInterval(musicTimer);
-    musicTimer = null;
-  }
+ctx.fillStyle='#f3b64d';
+ctx.beginPath();
+ctx.arc(75,baseY-62,13,0,Math.PI*2);
+ctx.fill();
+
+ctx.fillStyle='#29465b';
+ctx.fillRect(63,baseY-48,24,34);
+ctx.fillRect(57,baseY-20,12,23);
+ctx.fillRect(81,baseY-20,12,23);
+
+ctx.fillStyle='#23465b';
+ctx.font='13px Arial';
+ctx.fillText('River crossing',310,390);
 }
-function selectMaterial(m){selected=m;playSound(500);$('selectedText').textContent='Selected: '+names[m];document.querySelectorAll('[data-mat]').forEach(b=>b.textContent=b.dataset.mat===m?'Selected':'Select');}
-document.querySelectorAll('[data-mat]').forEach(b=>b.addEventListener('click',()=>selectMaterial(b.dataset.mat)));
+
+function selectMaterial(m){
+selected=m;
+playSound(500);
+$('selectedText').textContent='Selected: '+names[m];
+document.querySelectorAll('[data-mat]').forEach(b=>{
+b.textContent=b.dataset.mat===m?'Selected':'Select';
+});
+}
+
+document.querySelectorAll('[data-mat]').forEach(b=>{
+b.addEventListener('click',()=>selectMaterial(b.dataset.mat));
+});
+
 function placeBridgeSegment(clientX,clientY){
- if(!running||won||lost)return;
- const r=canvas.getBoundingClientRect();
- const x=(clientX-r.left)*canvas.width/r.width;
- const y=(clientY-r.top)*canvas.height/r.height;
- // Only accept taps on the bridge deck area, not elsewhere on the canvas.
- if(y<baseY-28||y>baseY+28)return;
- const n=levels[level].segments,sw=gapW/n;
- let i=Math.floor((x-startX)/sw);
- if(i<0||i>=n)return;
- if(placed[i]){$('message').textContent='That section is already built. Choose an empty gap.';return;}
- let cost=values[selected];
- if(stock<cost){$('message').textContent='Not enough material points for '+names[selected]+'. Choose a lighter material.';return;}
- placed[i]=selected;stock-=cost;score+=cost*10;playSound(700);
- $('stock').textContent=stock;$('score').textContent=score;
- $('message').textContent=names[selected]+' placed in section '+(i+1)+'. Keep going!';
- draw();
+if(!running||won||lost)return;
+
+const r=canvas.getBoundingClientRect();
+const x=(clientX-r.left)*canvas.width/r.width;
+const y=(clientY-r.top)*canvas.height/r.height;
+
+if(y<baseY-28||y>baseY+28)return;
+
+const n=levels[level].segments;
+const sw=gapW/n;
+let i=Math.floor((x-startX)/sw);
+
+if(i<0||i>=n)return;
+
+if(placed[i]){
+$('message').textContent='That section is already built. Choose an empty gap.';
+return;
 }
+
+let cost=values[selected];
+
+if(stock<cost){
+$('message').textContent='Not enough material points for '+names[selected]+'. Choose a lighter material.';
+return;
+}
+
+placed[i]=selected;
+stock-=cost;
+score+=cost*10;
+playSound(700);
+
+$('stock').textContent=stock;
+$('score').textContent=score;
+$('message').textContent=names[selected]+' placed in section '+(i+1)+'. Keep going!';
+draw();
+}
+
 canvas.addEventListener('pointerdown',e=>{
- e.preventDefault();if(e.button!==0)return;
- placeBridgeSegment(e.clientX,e.clientY);
+e.preventDefault();
+if(e.button!==0)return;
+placeBridgeSegment(e.clientX,e.clientY);
 },{passive:false});
-$('testBtn').addEventListener('click',()=>{if(!running)return;let count=placed.filter(Boolean).length;if(count!==levels[level].segments){$('message').textContent=`Bridge incomplete: ${count} of ${levels[level].segments} sections built.`;return;}let strong=placed.filter(x=>x==='steel').length;let rope=placed.filter(x=>x==='rope').length;if(level===0&&rope>2){$('message').textContent='The bridge needs more support. Replace some rope sections with wood or steel.';return;}if(level===1&&strong<2){$('message').textContent='Level 2 needs at least 2 steel sections to handle the moving hazard zones.';return;}endGame(true,'Excellent work! Your bridge passed the safety test.');});
-function endGame(success,msg){
-  running=false;
-  stopBackgroundMusic();
-  clearInterval(tick);
-  won=success;
-  if(success) playSound(900, 0.3);
-  lost=!success;
-  $('message').textContent=msg;
-  if(success){
-    const bestScore=Math.max(Number(localStorage.getItem('bridgeBuilderBestScore')||0),score);
-    localStorage.setItem('bridgeBuilderBestScore',bestScore);
-    $('nextBtn').disabled=level===1;
-    $('modalTitle').textContent=level===0?'Level 1 Complete!':'You Won!';
-    $('modalText').textContent=(level===0?'Great strategy. Level 2 is now unlocked, with moving hazard zones.':'You completed both bridge-building levels. Final score: '+score)+ ' Best Score: '+bestScore;
-    $('startBtn').textContent=level===0?'Play Level 2':'Play Again';
-  }else{
-    $('modalTitle').textContent='Try Again';
-    $('modalText').textContent=msg;
-    $('startBtn').textContent='Restart Level';
-  }
-  $('overlay').style.display='grid';
+
+$('testBtn').addEventListener('click',()=>{
+if(!running)return;
+
+let count=placed.filter(Boolean).length;
+
+if(count!==levels[level].segments){
+$('message').textContent=`Bridge incomplete: ${count} of ${levels[level].segments} sections built.`;
+return;
 }
-$('startBtn').addEventListener('click',()=>{$('overlay').style.display='none';if(won&&level===0){reset(1);}else if(won&&level===1){score=0;reset(0);}else reset(level);});
-$('restartBtn').addEventListener('click',()=>{ $('overlay').style.display='none';reset(level);});
-$('nextBtn').addEventListener('click',()=>{if(level===0&&won){$('overlay').style.display='none';reset(1);}});
-$('lvl1').addEventListener('click',()=>{if(level!==0){$('overlay').style.display='none';reset(0);}});
-$('lvl2').addEventListener('click',()=>{if(level===1){$('overlay').style.display='none';reset(1);}else $('message').textContent='Complete Level 1 to unlock Level 2.';});
-setInterval(()=>{if(level===1&&running){hazardTick++;draw();}},120);
-selectMaterial('wood');draw();
+
+let strong=placed.filter(x=>x==='steel').length;
+let rope=placed.filter(x=>x==='rope').length;
+
+if(level===0&&rope>2){
+$('message').textContent='The bridge needs more support. Replace some rope sections with wood or steel.';
+return;
+}
+
+if(level===1&&strong<2){
+$('message').textContent='Level 2 needs at least 2 steel sections to handle the moving hazard zones.';
+return;
+}
+
+endGame(true,'Excellent work! Your bridge passed the safety test.');
+});
+
+function endGame(success,msg){
+running=false;
+stopBackgroundMusic();
+clearInterval(tick);
+won=success;
+
+if(success)playSound(900,0.3);
+
+lost=!success;
+$('message').textContent=msg;
+
+if(success){
+const bestScore=Math.max(Number(localStorage.getItem('bridgeBuilderBestScore')||0),score);
+localStorage.setItem('bridgeBuilderBestScore',bestScore);
+$('nextBtn').disabled=level===1;
+$('modalTitle').textContent=level===0?'Level 1 Complete!':'You Won!';
+$('modalText').textContent=(level===0?'Great strategy. Level 2 is now unlocked, with moving hazard zones.':'You completed both bridge-building levels. Final score: '+score)+' Best Score: '+bestScore;
+$('startBtn').textContent=level===0?'Play Level 2':'Play Again';
+}else{
+$('modalTitle').textContent='Try Again';
+$('modalText').textContent=msg;
+$('startBtn').textContent='Restart Level';
+}
+
+$('overlay').style.display='grid';
+}
+
+$('startBtn').addEventListener('click',()=>{
+$('overlay').style.display='none';
+if(won&&level===0){
+reset(1);
+}else if(won&&level===1){
+score=0;
+reset(0);
+}else{
+reset(level);
+}
+});
+
+$('restartBtn').addEventListener('click',()=>{
+$('overlay').style.display='none';
+reset(level);
+});
+
+$('nextBtn').addEventListener('click',()=>{
+if(level===0&&won){
+$('overlay').style.display='none';
+reset(1);
+}
+});
+
+$('lvl1').addEventListener('click',()=>{
+if(level!==0){
+$('overlay').style.display='none';
+reset(0);
+}
+});
+
+$('lvl2').addEventListener('click',()=>{
+if(level===1){
+$('overlay').style.display='none';
+reset(1);
+}else{
+$('message').textContent='Complete Level 1 to unlock Level 2.';
+}
+});
+
+setInterval(()=>{
+if(level===1&&running){
+hazardTick++;
+draw();
+}
+},120);
+
+selectMaterial('wood');
+draw();
 </script>
 </body>
 </html>
