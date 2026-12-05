@@ -73,9 +73,7 @@ margin-top:18px;padding:13px;background:#111d2e;
 border:1px solid #30435e;border-radius:13px
 }
 .statistics h2{margin:0 0 12px;font-size:18px}
-.stats-grid{
-display:grid;grid-template-columns:1fr 1fr;gap:9px
-}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .stat-card{
 background:#243750;padding:11px;border-radius:10px;
 border:1px solid #3b526e
@@ -85,9 +83,47 @@ display:block;color:var(--muted);font-size:10px;
 text-transform:uppercase;letter-spacing:.5px
 }
 .stat-card strong{display:block;font-size:21px;margin-top:5px}
-.stats-reset{
-width:100%;margin-top:11px;background:#344a66;color:white
+.stats-reset{width:100%;margin-top:11px;background:#344a66;color:white}
+
+/* Commit 20: Achievement system */
+.achievements{
+margin-top:18px;padding:13px;background:#111d2e;
+border:1px solid #30435e;border-radius:13px
 }
+.achievements h2{margin:0 0 12px;font-size:18px}
+.achievement-list{display:grid;gap:9px}
+.achievement{
+display:flex;align-items:center;gap:10px;
+padding:10px;background:#243750;border:1px solid #3b526e;
+border-radius:11px;opacity:.48;transition:.25s
+}
+.achievement.unlocked{
+opacity:1;border-color:var(--gold);
+background:#34445a
+}
+.achievement-icon{
+font-size:27px;min-width:36px;text-align:center;
+filter:grayscale(1)
+}
+.achievement.unlocked .achievement-icon{filter:none}
+.achievement-info b{display:block;font-size:13px}
+.achievement-info small{color:var(--muted);font-size:11px}
+.achievement-status{
+margin-left:auto;font-size:10px;color:var(--muted);
+white-space:nowrap
+}
+.achievement.unlocked .achievement-status{color:var(--green)}
+#achievementToast{
+position:fixed;top:72px;right:16px;z-index:30;
+background:#243750;border:1px solid var(--gold);
+border-radius:13px;padding:13px 17px;
+box-shadow:0 10px 35px #0007;
+max-width:280px;opacity:0;transform:translateY(-15px);
+pointer-events:none;transition:.35s
+}
+#achievementToast.show{opacity:1;transform:translateY(0)}
+#achievementToast b{display:block;color:var(--gold);margin-bottom:4px}
+#achievementToast span{font-size:13px;color:#e5edf7}
 
 @media(max-width:800px){
 .layout{grid-template-columns:1fr;gap:12px}
@@ -110,6 +146,10 @@ h1{font-size:26px}
 <body>
 
 <button id="musicBtn">Music: ON 🔊</button>
+<div id="achievementToast">
+<b>🏆 Achievement Unlocked!</b>
+<span id="toastText">New achievement earned!</span>
+</div>
 
 <div class="wrap">
 <header class="top">
@@ -189,32 +229,56 @@ h1{font-size:26px}
 <section class="statistics">
 <h2>📊 Game Statistics</h2>
 <div class="stats-grid">
-<div class="stat-card">
-<small>Games Played</small>
-<strong id="gamesPlayed">0</strong>
-</div>
-<div class="stat-card">
-<small>Games Won</small>
-<strong id="gamesWon">0</strong>
-</div>
-<div class="stat-card">
-<small>Games Failed</small>
-<strong id="gamesFailed">0</strong>
-</div>
-<div class="stat-card">
-<small>Best Score</small>
-<strong id="bestScore">0</strong>
-</div>
-<div class="stat-card">
-<small>Total Points Earned</small>
-<strong id="totalPoints">0</strong>
-</div>
-<div class="stat-card">
-<small>Win Percentage</small>
-<strong id="winRate">0%</strong>
-</div>
+<div class="stat-card"><small>Games Played</small><strong id="gamesPlayed">0</strong></div>
+<div class="stat-card"><small>Games Won</small><strong id="gamesWon">0</strong></div>
+<div class="stat-card"><small>Games Failed</small><strong id="gamesFailed">0</strong></div>
+<div class="stat-card"><small>Best Score</small><strong id="bestScore">0</strong></div>
+<div class="stat-card"><small>Total Points Earned</small><strong id="totalPoints">0</strong></div>
+<div class="stat-card"><small>Win Percentage</small><strong id="winRate">0%</strong></div>
 </div>
 <button class="stats-reset" id="resetStatsBtn">Reset Statistics</button>
+</section>
+
+<!-- Commit 20 Achievement Dashboard -->
+<section class="achievements">
+<h2>🏅 Achievements</h2>
+<div class="achievement-list">
+<div class="achievement" id="badge-first">
+<div class="achievement-icon">🏆</div>
+<div class="achievement-info">
+<b>First Win</b>
+<small>Complete your first level</small>
+</div>
+<span class="achievement-status">Locked</span>
+</div>
+
+<div class="achievement" id="badge-five">
+<div class="achievement-icon">⭐</div>
+<div class="achievement-info">
+<b>5 Wins</b>
+<small>Win any 5 levels</small>
+</div>
+<span class="achievement-status">Locked</span>
+</div>
+
+<div class="achievement" id="badge-perfect">
+<div class="achievement-icon">🌉</div>
+<div class="achievement-info">
+<b>Perfect Bridge</b>
+<small>Complete a level without using rope</small>
+</div>
+<span class="achievement-status">Locked</span>
+</div>
+
+<div class="achievement" id="badge-expert">
+<div class="achievement-icon">👑</div>
+<div class="achievement-info">
+<b>Expert Champion</b>
+<small>Complete Expert Level 3</small>
+</div>
+<span class="achievement-status">Locked</span>
+</div>
+</div>
 </section>
 
 <p class="hint" id="levelTip">Complete each level to unlock the next challenge.</p>
@@ -266,6 +330,14 @@ h1{font-size:26px}
 <li>Level 3 completion: 300 bonus points.</li>
 </ul>
 
+<h3>🏅 Achievements</h3>
+<ul>
+<li>🏆 First Win: Complete your first level.</li>
+<li>⭐ 5 Wins: Win any five levels.</li>
+<li>🌉 Perfect Bridge: Complete a level without rope.</li>
+<li>👑 Expert Champion: Complete Expert Level 3.</li>
+</ul>
+
 <h3>⏱ Game Controls</h3>
 <ul>
 <li><b>Pause:</b> Temporarily stop the game.</li>
@@ -287,41 +359,22 @@ const $=id=>document.getElementById(id);
 
 const levels=[
 {
-name:'Easy',
-time:60,
-stock:10,
-segments:5,
-hazards:[],
-bonus:100,
-minSteel:0,
-maxRope:2
+name:'Easy',time:60,stock:10,segments:5,hazards:[],
+bonus:100,minSteel:0,maxRope:2
 },
 {
-name:'Medium',
-time:55,
-stock:12,
-segments:6,
-hazards:[
-{x:310,w:65,phase:0},
-{x:530,w:55,phase:2}
-],
-bonus:200,
-minSteel:2,
-maxRope:6
+name:'Medium',time:55,stock:12,segments:6,
+hazards:[{x:310,w:65,phase:0},{x:530,w:55,phase:2}],
+bonus:200,minSteel:2,maxRope:6
 },
 {
-name:'Expert',
-time:45,
-stock:24,
-segments:8,
+name:'Expert',time:45,stock:24,segments:8,
 hazards:[
 {x:250,w:55,phase:0},
 {x:420,w:60,phase:2},
 {x:570,w:50,phase:4}
 ],
-bonus:300,
-minSteel:0,
-maxRope:8
+bonus:300,minSteel:0,maxRope:8
 }
 ];
 
@@ -386,8 +439,7 @@ $('bestScore').textContent=statistics.best;
 $('totalPoints').textContent=statistics.points;
 
 const rate=statistics.played>0
-?Math.round((statistics.won/statistics.played)*100)
-:0;
+?Math.round((statistics.won/statistics.played)*100):0;
 
 $('winRate').textContent=rate+'%';
 }
@@ -404,10 +456,7 @@ if(victoryRecorded)return;
 
 victoryRecorded=true;
 statistics.won++;
-
-const earned=Math.max(0,score-attemptStartScore);
 statistics.best=Math.max(statistics.best,score);
-
 saveStatistics();
 }
 
@@ -424,24 +473,114 @@ statistics.points+=points;
 saveStatistics();
 }
 
-/* Reset statistics */
 $('resetStatsBtn').addEventListener('click',()=>{
 const confirmed=confirm('Are you sure you want to reset all game statistics?');
-
 if(!confirmed)return;
 
-statistics={
-played:0,
-won:0,
-failed:0,
-best:0,
-points:0
-};
-
+statistics={played:0,won:0,failed:0,best:0,points:0};
 saveStatistics();
 $('message').textContent='Game statistics have been reset.';
 });
 
+/* Commit 20: Achievement storage */
+const achievementKey='bridgeBuilderAchievements';
+
+const achievementDefinitions={
+first:{id:'badge-first',name:'First Win',description:'Complete your first level'},
+five:{id:'badge-five',name:'5 Wins',description:'Win any 5 levels'},
+perfect:{id:'badge-perfect',name:'Perfect Bridge',description:'Complete a level without using rope'},
+expert:{id:'badge-expert',name:'Expert Champion',description:'Complete Expert Level 3'}
+};
+
+function getAchievements(){
+try{
+const saved=JSON.parse(localStorage.getItem(achievementKey)||'{}');
+return {
+first:!!saved.first,
+five:!!saved.five,
+perfect:!!saved.perfect,
+expert:!!saved.expert
+};
+}catch(error){
+return {first:false,five:false,perfect:false,expert:false};
+}
+}
+
+let achievements=getAchievements();
+let toastTimer=null;
+
+function saveAchievements(){
+localStorage.setItem(achievementKey,JSON.stringify(achievements));
+updateAchievementDisplay();
+}
+
+function updateAchievementDisplay(){
+Object.keys(achievementDefinitions).forEach(key=>{
+const definition=achievementDefinitions[key];
+const card=$(definition.id);
+const status=card.querySelector('.achievement-status');
+
+card.classList.toggle('unlocked',achievements[key]);
+status.textContent=achievements[key]?'✓ Unlocked':'Locked';
+});
+}
+
+function showAchievementNotification(key){
+const definition=achievementDefinitions[key];
+if(!definition)return;
+
+$('toastText').textContent=
+definition.name+' — '+definition.description;
+
+const toast=$('achievementToast');
+toast.classList.add('show');
+
+if(toastTimer!==null)clearTimeout(toastTimer);
+
+toastTimer=setTimeout(()=>{
+toast.classList.remove('show');
+toastTimer=null;
+},3500);
+
+playSound(850,0.22);
+}
+
+function unlockAchievement(key){
+if(!achievementDefinitions[key]||achievements[key])return;
+
+achievements[key]=true;
+saveAchievements();
+showAchievementNotification(key);
+}
+
+function checkAchievements(){
+/* First level win */
+if(statistics.won>=1){
+unlockAchievement('first');
+}
+
+/* Five completed level wins */
+if(statistics.won>=5){
+unlockAchievement('five');
+}
+
+/* No-rope bridge */
+const ropeUsed=placed.filter(material=>material==='rope').length;
+
+if(ropeUsed===0){
+unlockAchievement('perfect');
+}
+
+/* Expert Level completion */
+if(level===2){
+unlockAchievement('expert');
+}
+
+/* Refresh achievement cards */
+updateAchievementDisplay();
+}
+
+/* Previously unlocked levels */
 let highestUnlocked=Number(localStorage.getItem('bridgeBuilderUnlocked')||1);
 highestUnlocked=Math.max(1,Math.min(3,highestUnlocked));
 
@@ -657,7 +796,6 @@ lost=false;
 levelRewarded=false;
 hazardTick=0;
 
-/* Commit 19: Count each new level attempt */
 victoryRecorded=false;
 recordGamePlayed();
 
@@ -928,7 +1066,6 @@ segmentAnimations[i]=performance.now();
 stock-=cost;
 score+=cost*10;
 
-/* Commit 19: Save earned points */
 addEarnedPoints(cost*10);
 statistics.best=Math.max(statistics.best,score);
 saveStatistics();
@@ -967,21 +1104,16 @@ return;
 const strong=placed.filter(x=>x==='steel').length;
 const rope=placed.filter(x=>x==='rope').length;
 
-if(level===0){
-if(rope>config.maxRope){
+if(level===0&&rope>config.maxRope){
 $('message').textContent='Level 1 allows maximum 2 rope sections. Replace some rope with wood or steel.';
 return;
 }
-}
 
-if(level===1){
-if(strong<config.minSteel){
+if(level===1&&strong<config.minSteel){
 $('message').textContent='Level 2 needs at least 2 steel sections.';
 return;
 }
-}
 
-/* Level 3 accepts any material combination */
 $('message').textContent='Bridge passed! Your vehicle is crossing...';
 
 endGame(true,'Excellent work! Your bridge passed the safety test.');
@@ -1054,17 +1186,17 @@ const config=levels[level];
 if(!levelRewarded){
 score+=config.bonus;
 levelRewarded=true;
-
-/* Commit 19: Add bonus points to lifetime points */
 addEarnedPoints(config.bonus);
 }
 
 $('score').textContent=score;
 
-/* Commit 19: Record win and best score */
 recordGameWon();
 statistics.best=Math.max(statistics.best,score);
 saveStatistics();
+
+/* Commit 20: Check and unlock achievements */
+checkAchievements();
 
 if(level+1<3){
 highestUnlocked=Math.max(highestUnlocked,level+2);
@@ -1131,7 +1263,6 @@ startVictoryAnimation(msg);
 return;
 }
 
-/* Commit 19: Record failed attempt */
 recordGameFailed();
 
 $('message').textContent=msg;
@@ -1213,6 +1344,7 @@ draw();
 /* Initial setup */
 updateLevelButtons();
 updateStatisticsDisplay();
+updateAchievementDisplay();
 selectMaterial('wood');
 updateProgress();
 draw();
