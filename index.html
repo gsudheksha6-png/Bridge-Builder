@@ -122,7 +122,7 @@ function placeBridgeSegment(clientX,clientY){
  draw();
 }
 canvas.addEventListener('pointerdown',e=>{
- e.preventDefault();
+ e.preventDefault();if(e.button!==0)return;
  placeBridgeSegment(e.clientX,e.clientY);
 },{passive:false});
 $('testBtn').addEventListener('click',()=>{if(!running)return;let count=placed.filter(Boolean).length;if(count!==levels[level].segments){$('message').textContent=`Bridge incomplete: ${count} of ${levels[level].segments} sections built.`;return;}let strong=placed.filter(x=>x==='steel').length;let rope=placed.filter(x=>x==='rope').length;if(level===0&&rope>2){$('message').textContent='The bridge needs more support. Replace some rope sections with wood or steel.';return;}if(level===1&&strong<2){$('message').textContent='Level 2 needs at least 2 steel sections to handle the moving hazard zones.';return;}endGame(true,'Excellent work! Your bridge passed the safety test.');});
