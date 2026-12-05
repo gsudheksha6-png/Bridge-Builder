@@ -66,6 +66,29 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .instructions-modal ul{padding-left:22px;margin:6px 0}
 .instructions-modal .close-row{text-align:center;margin-top:18px}
 .instructions-modal .close-row button{background:var(--gold)}
+
+/* Commit 19: Statistics dashboard */
+.statistics{
+margin-top:18px;padding:13px;background:#111d2e;
+border:1px solid #30435e;border-radius:13px
+}
+.statistics h2{margin:0 0 12px;font-size:18px}
+.stats-grid{
+display:grid;grid-template-columns:1fr 1fr;gap:9px
+}
+.stat-card{
+background:#243750;padding:11px;border-radius:10px;
+border:1px solid #3b526e
+}
+.stat-card small{
+display:block;color:var(--muted);font-size:10px;
+text-transform:uppercase;letter-spacing:.5px
+}
+.stat-card strong{display:block;font-size:21px;margin-top:5px}
+.stats-reset{
+width:100%;margin-top:11px;background:#344a66;color:white
+}
+
 @media(max-width:800px){
 .layout{grid-template-columns:1fr;gap:12px}
 .side{order:2}
@@ -161,6 +184,38 @@ h1{font-size:26px}
 <div class="actions">
 <button id="helpBtn">📖 Instructions</button>
 </div>
+
+<!-- Commit 19 Statistics Dashboard -->
+<section class="statistics">
+<h2>📊 Game Statistics</h2>
+<div class="stats-grid">
+<div class="stat-card">
+<small>Games Played</small>
+<strong id="gamesPlayed">0</strong>
+</div>
+<div class="stat-card">
+<small>Games Won</small>
+<strong id="gamesWon">0</strong>
+</div>
+<div class="stat-card">
+<small>Games Failed</small>
+<strong id="gamesFailed">0</strong>
+</div>
+<div class="stat-card">
+<small>Best Score</small>
+<strong id="bestScore">0</strong>
+</div>
+<div class="stat-card">
+<small>Total Points Earned</small>
+<strong id="totalPoints">0</strong>
+</div>
+<div class="stat-card">
+<small>Win Percentage</small>
+<strong id="winRate">0%</strong>
+</div>
+</div>
+<button class="stats-reset" id="resetStatsBtn">Reset Statistics</button>
+</section>
 
 <p class="hint" id="levelTip">Complete each level to unlock the next challenge.</p>
 </aside>
@@ -290,6 +345,102 @@ let vehicleX=75;
 let victoryParticles=[];
 let victoryAnimating=false;
 let levelRewarded=false;
+
+/* Commit 19: Statistics storage */
+const statsKey='bridgeBuilderStats';
+
+function getStatistics(){
+const saved=localStorage.getItem(statsKey);
+
+if(saved){
+try{
+const data=JSON.parse(saved);
+return {
+played:Number(data.played)||0,
+won:Number(data.won)||0,
+failed:Number(data.failed)||0,
+best:Number(data.best)||0,
+points:Number(data.points)||0
+};
+}catch(error){}
+}
+
+return {played:0,won:0,failed:0,best:0,points:0};
+}
+
+let statistics=getStatistics();
+let attemptRecorded=false;
+let attemptStartScore=0;
+let victoryRecorded=false;
+
+function saveStatistics(){
+localStorage.setItem(statsKey,JSON.stringify(statistics));
+updateStatisticsDisplay();
+}
+
+function updateStatisticsDisplay(){
+$('gamesPlayed').textContent=statistics.played;
+$('gamesWon').textContent=statistics.won;
+$('gamesFailed').textContent=statistics.failed;
+$('bestScore').textContent=statistics.best;
+$('totalPoints').textContent=statistics.points;
+
+const rate=statistics.played>0
+?Math.round((statistics.won/statistics.played)*100)
+:0;
+
+$('winRate').textContent=rate+'%';
+}
+
+function recordGamePlayed(){
+statistics.played++;
+attemptRecorded=true;
+attemptStartScore=score;
+saveStatistics();
+}
+
+function recordGameWon(){
+if(victoryRecorded)return;
+
+victoryRecorded=true;
+statistics.won++;
+
+const earned=Math.max(0,score-attemptStartScore);
+statistics.best=Math.max(statistics.best,score);
+
+saveStatistics();
+}
+
+function recordGameFailed(){
+if(!attemptRecorded)return;
+
+statistics.failed++;
+attemptRecorded=false;
+saveStatistics();
+}
+
+function addEarnedPoints(points){
+statistics.points+=points;
+saveStatistics();
+}
+
+/* Reset statistics */
+$('resetStatsBtn').addEventListener('click',()=>{
+const confirmed=confirm('Are you sure you want to reset all game statistics?');
+
+if(!confirmed)return;
+
+statistics={
+played:0,
+won:0,
+failed:0,
+best:0,
+points:0
+};
+
+saveStatistics();
+$('message').textContent='Game statistics have been reset.';
+});
 
 let highestUnlocked=Number(localStorage.getItem('bridgeBuilderUnlocked')||1);
 highestUnlocked=Math.max(1,Math.min(3,highestUnlocked));
@@ -505,6 +656,10 @@ won=false;
 lost=false;
 levelRewarded=false;
 hazardTick=0;
+
+/* Commit 19: Count each new level attempt */
+victoryRecorded=false;
+recordGamePlayed();
 
 $('levelText').textContent=(level+1)+' / 3';
 $('timer').textContent=time+'s';
@@ -773,6 +928,11 @@ segmentAnimations[i]=performance.now();
 stock-=cost;
 score+=cost*10;
 
+/* Commit 19: Save earned points */
+addEarnedPoints(cost*10);
+statistics.best=Math.max(statistics.best,score);
+saveStatistics();
+
 playSound(700);
 
 $('stock').textContent=stock;
@@ -791,7 +951,7 @@ if(e.button!==0)return;
 placeBridgeSegment(e.clientX,e.clientY);
 },{passive:false});
 
-/* FIXED BRIDGE TEST */
+/* Bridge test */
 $('testBtn').addEventListener('click',()=>{
 if(!running||paused)return;
 
@@ -807,7 +967,6 @@ return;
 const strong=placed.filter(x=>x==='steel').length;
 const rope=placed.filter(x=>x==='rope').length;
 
-/* Level 1 rules */
 if(level===0){
 if(rope>config.maxRope){
 $('message').textContent='Level 1 allows maximum 2 rope sections. Replace some rope with wood or steel.';
@@ -815,7 +974,6 @@ return;
 }
 }
 
-/* Level 2 rules */
 if(level===1){
 if(strong<config.minSteel){
 $('message').textContent='Level 2 needs at least 2 steel sections.';
@@ -823,9 +981,7 @@ return;
 }
 }
 
-/* Level 3: Any material combination is accepted.
-   Only all 8 sections need to be completed. */
-
+/* Level 3 accepts any material combination */
 $('message').textContent='Bridge passed! Your vehicle is crossing...';
 
 endGame(true,'Excellent work! Your bridge passed the safety test.');
@@ -898,9 +1054,17 @@ const config=levels[level];
 if(!levelRewarded){
 score+=config.bonus;
 levelRewarded=true;
+
+/* Commit 19: Add bonus points to lifetime points */
+addEarnedPoints(config.bonus);
 }
 
 $('score').textContent=score;
+
+/* Commit 19: Record win and best score */
+recordGameWon();
+statistics.best=Math.max(statistics.best,score);
+saveStatistics();
 
 if(level+1<3){
 highestUnlocked=Math.max(highestUnlocked,level+2);
@@ -915,6 +1079,8 @@ score
 );
 
 localStorage.setItem('bridgeBuilderBestScore',bestScore);
+statistics.best=Math.max(statistics.best,bestScore);
+saveStatistics();
 
 $('message').textContent=msg+' Bonus: +'+config.bonus+' points!';
 
@@ -943,6 +1109,8 @@ $('overlay').style.display='grid';
 
 /* End game */
 function endGame(success,msg){
+if(!running)return;
+
 running=false;
 paused=false;
 
@@ -962,6 +1130,9 @@ $('message').textContent='Bridge complete! Your vehicle is crossing...';
 startVictoryAnimation(msg);
 return;
 }
+
+/* Commit 19: Record failed attempt */
+recordGameFailed();
 
 $('message').textContent=msg;
 $('modalTitle').textContent='Try Again';
@@ -1041,6 +1212,7 @@ draw();
 
 /* Initial setup */
 updateLevelButtons();
+updateStatisticsDisplay();
 selectMaterial('wood');
 updateProgress();
 draw();
